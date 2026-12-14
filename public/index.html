@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saga Ecosystem — Ekosistem Koin Saga</title>
+    <meta name="theme-color" content="#0ea5e9" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <style>
+      :root {
+        --bg: #0b1020;
+        --card: #131c31;
+        --card-2: #19243f;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #0ea5e9;
+        --accent-2: #22c55e;
+        --warn: #f59e0b;
+        --danger: #ef4444;
+        --border: rgba(148, 163, 184, 0.18);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: rgba(11, 16, 32, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--card-2);
+      }
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 18px 16px 48px;
+      }
+      .banner-rule {
+        background: rgba(14, 165, 233, 0.12);
+        border: 1px solid rgba(14, 165, 233, 0.35);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 0.9rem;
+        margin-bottom: 18px;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      button, input, select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: var(--card-2);
+        color: var(--text);
+        transition: opacity 0.15s, transform 0.1s;
+      }
+      button:hover { opacity: 0.92; }
+      button.primary { background: var(--accent); color: #04101b; font-weight: 700; }
+      button.success { background: var(--accent-2); color: #051b0c; font-weight: 700; }
+      button.warn { background: var(--warn); color: #1b1102; font-weight: 700; }
+      button.active { outline: 2px solid var(--accent); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .muted { color: var(--muted); font-size: 0.9rem; }
+      .balance { font-size: 1.8rem; font-weight: 800; color: #38bdf8; }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        margin: 6px 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .hidden { display: none; }
+      .ledger-item {
+        border-bottom: 1px solid var(--border);
+        padding: 10px 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.9rem;
+      }
+      .pos { color: #4ade80; font-weight: 700; }
+      .neg { color: #f87171; font-weight: 700; }
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        max-width: 340px;
+        background: var(--card-2);
+        border: 1px solid var(--accent);
+        padding: 12px 14px;
+        border-radius: 12px;
+        z-index: 50;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="/logo.png" alt="Logo Saga Ecosystem" />
+        <div>
+          <div>Saga Ecosystem</div>
+          <div id="userBadge" class="muted" style="font-size:0.75rem;">Mode Tamu (Guest)</div>
+        </div>
+      </div>
+      <div id="authHeaderActions" class="row">
+        <button class="primary" onclick="openAuthModal('login')">Masuk / Daftar</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="banner-rule">
+        <strong>Aturan Koin Saga:</strong> Koin Saga hanya berlaku di dalam ekosistem Saga (terhubung ke tab <code>SagaLedger</code>) dan <strong>tidak dapat dijual, dicairkan, atau ditukar ke uang fiat</strong>. Pengunjung tamu dapat menjelajah katalog, video, dan mini-game gratis; login diperlukan untuk mining (25 Saga/24 jam), jual/beli, dan kirim/terima koin.
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="explore" onclick="switchTab('explore')">Eksplorasi</button>
+        <button class="tab-btn" data-tab="mining" onclick="switchTab('mining')">Mining (25 Saga)</button>
+        <button class="tab-btn" data-tab="wallet" onclick="switchTab('wallet')">Dompet & Kirim/Terima</button>
+        <button class="tab-btn" data-tab="market" onclick="switchTab('market')">Marketplace (+5 Saga Jual)</button>
+        <button class="tab-btn" data-tab="games" onclick="switchTab('games')">Video & Mini-Game</button>
+      </div>
+
+      <!-- TAB 1: EKSPLORASI -->
+      <section id="tab-explore" class="tab-section">
+        <div class="grid">
+          <div class="card">
+            <h3>Saldo Koin Saga</h3>
+            <div id="homeBalance" class="balance">Guest</div>
+            <p id="homeUsername" class="muted">Login untuk melihat saldo dan username penerima koin.</p>
+            <button onclick="syncLedger()" id="btnSync">Sinkronkan SagaLedger</button>
+          </div>
+          <div class="card">
+            <h3>Mekanisme Ekosistem</h3>
+            <p class="muted">
+              • <strong>Mining Iklan:</strong> Klaim 25 Saga tiap 24 jam.<br/>
+              • <strong>Jual Barang/Jasa:</strong> Penjual mendapat bonus +5 Saga.<br/>
+              • <strong>Lintas Aplikasi:</strong> Kirim & terima via <code>Username</code> di tab <code>SagaLedger</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MINING -->
+      <section id="tab-mining" class="tab-section hidden">
+        <div class="card">
+          <h3>Mining Koin Saga (+25 Saga / 24 Jam)</h3>
+          <p class="muted">Tonton simulasi iklan singkat hingga selesai untuk mengklaim 25 Koin Saga.</p>
+          <div id="adBox" class="card hidden" style="margin:12px 0; background:var(--card-2);">
+            <strong>Simulasi Iklan Sponsor Saga</strong>
+            <p id="adCountdown" class="muted">Menunggu iklan selesai (5 detik)...</p>
+          </div>
+          <div class="row">
+            <button id="btnStartAd" class="warn" onclick="startAdSimulation()">Tonton Iklan & Klaim 25 Saga</button>
+            <span id="miningCooldownText" class="muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOMPET, KIRIM & TERIMA -->
+      <section id="tab-wallet" class="tab-section hidden">
+        <div class="grid">
+          <div class="card">
+            <h3>Terima Koin Saga (By Username)</h3>
+            <p class="muted">Bagikan username Anda untuk menerima Koin Saga dari pengguna lain atau aplikasi Saga terhubung:</p>
+            <div class="row">
+              <strong id="myUsernameDisplay" style="font-size:1.1rem;">-</strong>
+              <button onclick="copyUsername()">Salin Username</button>
+            </div>
+            <hr style="border-color:var(--border); margin:14px 0;" />
+            <h3>Kirim Koin Saga</h3>
+            <label class="muted">Username Tujuan</label>
+            <input id="transferTo" type="text" placeholder="contoh: budi_saga" />
+            <label class="muted">Jumlah Koin Saga</label>
+            <input id="transferAmount" type="number" min="1" step="1" placeholder="10" />
+            <label class="muted">Catatan (Opsional)</label>
+            <input id="transferNote" type="text" placeholder="Kirim koin antar aplikasi" />
+            <button class="primary" onclick="handleTransfer()">Kirim Koin Saga</button>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <h3>Riwayat Mutasi (SagaLedger)</h3>
+              <button onclick="syncLedger()">Refresh</button>
+            </div>
+            <div id="ledgerList" class="muted">Belum ada mutasi atau belum login.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MARKETPLACE -->
+      <section id="tab-market" class="tab-section hidden">
+        <div class="grid" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Jual Barang / Jasa (+5 Saga Reward)</h3>
+            <label class="muted">Nama Barang atau Jasa</label>
+            <input id="itemTitle" type="text" placeholder="Contoh: Desain Banner / Kopi Lokal" />
+            <label class="muted">Harga (Koin Saga)</label>
+            <input id="itemPrice" type="number" min="1" step="1" placeholder="15" />
+            <button class="success" onclick="handleAddListing()">Publikasikan Listing</button>
+          </div>
+        </div>
+        <div id="marketList" class="grid"></div>
+      </section>
+
+      <!-- TAB 5: VIDEO & MINI-GAME GRATIS (GUEST FRIENDLY) -->
+      <section id="tab-games" class="tab-section hidden">
+        <div class="grid">
+          <div class="card">
+            <h3>Video Pengenalan Ekosistem (Gratis)</h3>
+            <p class="muted">Dapat diakses pengunjung tamu maupun akun terdaftar.</p>
+            <div class="card" style="background:var(--card-2);">
+              <strong>Saga Ecosystem Overview</strong>
+              <p class="muted">Pelajari alur ekonomi tertutup Koin Saga, mining 24 jam, marketplace, dan sinkronisasi username di tab SagaLedger.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Mini-Game Tap Saga (Gratis)</h3>
+            <p class="muted">Mini-game hiburan gratis untuk semua pengunjung (tanpa koin fiat).</p>
+            <p>Skor Mini-Game Anda: <strong id="gameScore">0</strong></p>
+            <button class="primary" onclick="tapGame()">Tap Target (+1 Skor)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTH MODAL / PANEL -->
+      <div id="authPanel" class="card hidden" style="margin-top:18px; border-color:var(--accent);">
+        <div class="row" style="justify-content:space-between;">
+          <h3 id="authTitle">Masuk ke Saga Ecosystem</h3>
+          <button onclick="closeAuthModal()">Tutup</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="btnModeLogin" class="active" onclick="setAuthMode('login')">Login</button>
+          <button id="btnModeRegister" onclick="setAuthMode('register')">Daftar Akun Baru</button>
+        </div>
+        <div id="registerNameWrap" class="hidden">
+          <label class="muted">Nama Lengkap</label>
+          <input id="authName" type="text" placeholder="Nama Anda" />
+        </div>
+        <label class="muted">Username Unik (huruf kecil & angka, tanpa spasi)</label>
+        <input id="authUsername" type="text" placeholder="contoh: andi_saga" />
+        <label class="muted">Password</label>
+        <input id="authPassword" type="password" placeholder="Minimal 6 karakter" />
+        <button id="btnSubmitAuth" class="primary" onclick="submitAuth()">Lanjutkan</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+      const API_URL = "/api/saga";
+      const STORAGE_KEY = "saga_session_v1";
+
+      let state = {
+        user: null,
+        balance: 0,
+        canMine: false,
+        nextMiningAt: 0,
+        history: [],
+        gameScore: 0,
+        listings: [
+          { id: "LST-1", title: "Jasa Review Konten Singkat", seller: "saga_creator", price: 10 },
+          { id: "LST-2", title: "Paket Stiker Digital Saga", seller: "saga_studio", price: 15 }
+        ]
+      };
+
+      let authMode = "login";
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+      }
+
+      function saveSession() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: state.user }));
+      }
+
+      function loadSession() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (raw && raw.user && raw.user.username) {
+            state.user = raw.user;
+          }
+        } catch (_) {}
+      }
+
+      function requireLogin(actionLabel) {
+        if (!state.user) {
+          showToast(`Silakan Login atau Daftar untuk ${actionLabel}.`);
+          openAuthModal("login");
+          return false;
+        }
+        return true;
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-section").forEach((s) => s.classList.add("hidden"));
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+        document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add("active");
+      }
+
+      function openAuthModal(mode) {
+        setAuthMode(mode);
+        document.getElementById("authPanel").classList.remove("hidden");
+      }
+
+      function closeAuthModal() {
+        document.getElementById("authPanel").classList.add("hidden");
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isReg = mode === "register";
+        document.getElementById("authTitle").textContent = isReg
+          ? "Daftar Akun Saga Ecosystem"
+          : "Masuk ke Saga Ecosystem";
+        document.getElementById("registerNameWrap").classList.toggle("hidden", !isReg);
+        document.getElementById("btnModeLogin").classList.toggle("active", !isReg);
+        document.getElementById("btnModeRegister").classList.toggle("active", isReg);
+      }
+
+      async function apiPost(payload) {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      async function submitAuth() {
+        const username = document.getElementById("authUsername").value.trim().toLowerCase();
+        const password = document.getElementById("authPassword").value;
+        const name = document.getElementById("authName").value.trim();
+
+        const payload = authMode === "register"
+          ? { action: "register", username, password, name }
+          : { action: "login", username, password };
+
+        const res = await apiPost(payload);
+        if (!res.ok) {
+          showToast(res.error || "Autentikasi gagal");
+          return;
+        }
+
+        state.user = res.data.user;
+        applyWalletData(res.data.wallet);
+        saveSession();
+        closeAuthModal();
+        renderUI();
+        showToast(`Selamat datang, @${state.user.username}!`);
+      }
+
+      function logout() {
+        state.user = null;
+        state.balance = 0;
+        state.history = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderUI();
+        showToast("Anda telah keluar ke Mode Tamu.");
+      }
+
+      function applyWalletData(wallet) {
+        if (!wallet) return;
+        state.balance = Number(wallet.balance || 0);
+        state.canMine = Boolean(wallet.canMine);
+        state.nextMiningAt = Number(wallet.nextMiningAt || 0);
+        state.history = Array.isArray(wallet.history) ? wallet.history : [];
+      }
+
+      async function syncLedger() {
+        if (!state.user) {
+          showToast("Login terlebih dahulu untuk menyinkronkan saldo dari SagaLedger.");
+          return;
+        }
+        const res = await fetch(`${API_URL}?action=ledger&username=${encodeURIComponent(state.user.username)}`);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          applyWalletData(json.data);
+          renderUI();
+          showToast("Saldo & riwayat SagaLedger tersinkronisasi.");
+        } else {
+          showToast(json.error || "Gagal sinkronisasi SagaLedger");
+        }
+      }
+
+      function startAdSimulation() {
+        if (!requireLogin("melakukan mining 25 Saga")) return;
+        if (!state.canMine) {
+          showToast("Cooldown 24 jam mining belum selesai.");
+          return;
+        }
+
+        const adBox = document.getElementById("adBox");
+        const adCountdown = document.getElementById("adCountdown");
+        const btn = document.getElementById("btnStartAd");
+        btn.disabled = true;
+        adBox.classList.remove("hidden");
+
+        let sec = 5;
+        adCountdown.textContent = `Menonton iklan sponsor (${sec} detik)...`;
+
+        const timer = setInterval(async () => {
+          sec -= 1;
+          if (sec > 0) {
+            adCountdown.textContent = `Menonton iklan sponsor (${sec} detik)...`;
+          } else {
+            clearInterval(timer);
+            adBox.classList.add("hidden");
+            const res = await apiPost({
+              action: "mine",
+              username: state.user.username,
+              ad_completed: true,
+              source_app: "SAGA_ECOSYSTEM"
+            });
+            btn.disabled = false;
+            if (res.ok && res.data) {
+              applyWalletData(res.data);
+              renderUI();
+              showToast("Berhasil klaim +25 Koin Saga!");
+            } else {
+              showToast(res.error || "Gagal klaim mining");
+            }
+          }
+        }, 1000);
+      }
+
+      async function handleTransfer() {
+        if (!requireLogin("mengirim Koin Saga")) return;
+        const to_username = document.getElementById("transferTo").value.trim().toLowerCase();
+        const amount = Number(document.getElementById("transferAmount").value);
+        const catatan = document.getElementById("transferNote").value.trim();
+
+        const res = await apiPost({
+          action: "transfer",
+          username: state.user.username,
+          to_username,
+          amount,
+          catatan,
+          source_app: "SAGA_ECOSYSTEM"
+        });
+
+        if (res.ok && res.data) {
+          applyWalletData(res.data);
+          renderUI();
+          document.getElementById("transferAmount").value = "";
+          document.getElementById("transferNote").value = "";
+          showToast(`Terkirim ${amount} Saga ke @${to_username}`);
+        } else {
+          showToast(res.error || "Transfer gagal");
+        }
+      }
+
+      function handleAddListing() {
+        if (!requireLogin("menjual barang atau jasa")) return;
+        const title = document.getElementById("itemTitle").value.trim();
+        const price = Number(document.getElementById("itemPrice").value);
+        if (!title || !price || price <= 0) {
+          showToast("Isi nama item dan harga Koin Saga yang valid.");
+          return;
+        }
+        state.listings.unshift({
+          id: `LST-${Date.now().toString().slice(-5)}`,
+          title,
+          seller: state.user.username,
+          price
+        });
+        document.getElementById("itemTitle").value = "";
+        document.getElementById("itemPrice").value = "";
+        renderMarket();
+        showToast("Listing ditambahkan. Saat terjual, penjual mendapat +5 Saga.");
+      }
+
+      async function handleBuyItem(listingId) {
+        if (!requireLogin("membeli item di marketplace")) return;
+        const item = state.listings.find((x) => x.id === listingId);
+        if (!item) return;
+
+        const res = await apiPost({
+          action: "market_buy",
+          username: state.user.username,
+          seller_username: item.seller,
+          price: item.price,
+          item_title: item.title,
+          source_app: "SAGA_ECOSYSTEM"
+        });
+
+        if (res.ok && res.data) {
+          applyWalletData(res.data);
+          renderUI();
+          showToast(`Berhasil membeli "${item.title}"! Penjual menerima +5 Saga bonus.`);
+        } else {
+          showToast(res.error || "Pembelian gagal");
+        }
+      }
+
+      function copyUsername() {
+        if (!state.user) return;
+        navigator.clipboard?.writeText(state.user.username);
+        showToast(`Username @${state.user.username} disalin.`);
+      }
+
+      function tapGame() {
+        state.gameScore += 1;
+        document.getElementById("gameScore").textContent = state.gameScore;
+      }
+
+      function renderMarket() {
+        const wrap = document.getElementById("marketList");
+        wrap.innerHTML = state.listings.map((item) => `
+          <div class="card">
+            <h4>${item.title}</h4>
+            <p class="muted">Penjual: <strong>@${item.seller}</strong> • Bonus jual: <strong>+5 Saga</strong></p>
+            <p style="font-size:1.1rem; font-weight:700; color:#38bdf8;">${item.price} Koin Saga</p>
+            <button class="primary" onclick="handleBuyItem('${item.id}')">Beli (${item.price} Saga)</button>
+          </div>
+        `).join("");
+      }
+
+      function renderLedger() {
+        const list = document.getElementById("ledgerList");
+        if (!state.user) {
+          list.innerHTML = "Silakan login untuk melihat mutasi dari tab SagaLedger.";
+          return;
+        }
+        if (!state.history.length) {
+          list.innerHTML = "Belum ada mutasi pada username ini.";
+          return;
+        }
+        list.innerHTML = state.history.map((h) => {
+          const amt = Number(h.jumlah_koin_saga || 0);
+          const cls = amt >= 0 ? "pos" : "neg";
+          const sign = amt >= 0 ? "+" : "";
+          return `
+            <div class="ledger-item">
+              <div>
+                <strong>${h.jenis_mutasi}</strong> <span class="muted">(${h.sumber_aplikasi})</span><br/>
+                <span class="muted">${h.catatan || "-"} • Lawan: ${h.lawan_transaksi}</span>
+              </div>
+              <div class="${cls}">${sign}${amt} Saga</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderUI() {
+        const badge = document.getElementById("userBadge");
+        const headerActions = document.getElementById("authHeaderActions");
+        const homeBalance = document.getElementById("homeBalance");
+        const homeUsername = document.getElementById("homeUsername");
+        const myUserDisp = document.getElementById("myUsernameDisplay");
+        const cooldownEl = document.getElementById("miningCooldownText");
+        const mineBtn = document.getElementById("btnStartAd");
+
+        if (state.user) {
+          badge.textContent = `@${state.user.username} • Terdaftar`;
+          headerActions.innerHTML = `<button onclick="logout()">Keluar</button>`;
+          homeBalance.textContent = `${state.balance} Saga`;
+          homeUsername.textContent = `Username penerima: @${state.user.username}`;
+          myUserDisp.textContent = `@${state.user.username}`;
+
+          if (state.canMine || !state.nextMiningAt) {
+            mineBtn.disabled = false;
+            cooldownEl.textContent = "Siap mining (+25 Saga)";
+          } else {
+            mineBtn.disabled = true;
+            const remMs = Math.max(0, state.nextMiningAt - Date.now());
+            const jam = Math.floor(remMs / 3600000);
+            const menit = Math.floor((remMs % 3600000) / 60000);
+            cooldownEl.textContent = `Cooldown tersisa ~${jam}j ${menit}m`;
+          }
+        } else {
+          badge.textContent = "Mode Tamu (Guest)";
+          headerActions.innerHTML = `<button class="primary" onclick="openAuthModal('login')">Masuk / Daftar</button>`;
+          homeBalance.textContent = "Guest";
+          homeUsername.textContent = "Login diperlukan untuk saldo, mining, transaksi & kirim/terima koin.";
+          myUserDisp.textContent = "Login untuk melihat username";
+          mineBtn.disabled = false;
+          cooldownEl.textContent = "Login diperlukan untuk klaim 25 Saga";
+        }
+
+        renderMarket();
+        renderLedger();
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+
+      loadSession();
+      renderUI();
+      if (state.user) syncLedger();
+    </script>
+  </body>
+</html>
